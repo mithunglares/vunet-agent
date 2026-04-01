@@ -237,6 +237,9 @@ function getLLMConfig() {
     case "groq":
       return { provider: "groq", model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
         baseURL: "https://api.groq.com/openai/v1", apiKey: process.env.GROQ_API_KEY };
+    case "gemini":
+      return { provider: "gemini", model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
+        baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/", apiKey: process.env.GEMINI_API_KEY };
     case "openai":
       return { provider: "openai", model: process.env.OPENAI_MODEL || "gpt-4o-mini",
         baseURL: "https://api.openai.com/v1", apiKey: process.env.OPENAI_API_KEY };
