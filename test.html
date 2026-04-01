@@ -1,0 +1,380 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBMB Journey Health Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .metric-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .metric-subtitle {
+            font-size: 12px;
+            color: #999;
+        }
+        .status-critical { color: #e74c3c; }
+        .status-warning { color: #f39c12; }
+        .status-healthy { color: #27ae60; }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chart-card h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-box.critical {
+            background: #f8d7da;
+            border-left-color: #e74c3c;
+        }
+        .alert-box h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .alert-box.critical h3 {
+            color: #721c24;
+        }
+        .recommendations {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .recommendations h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .recommendations ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .recommendations li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+            border-bottom: 1px solid #eee;
+        }
+        .recommendations li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .timestamp {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IBMB Journey Health Dashboard</h1>
+            <p>Real-time monitoring and analysis | VuNet vuSmartMaps</p>
+        </div>
+
+        <div class="alert-box critical">
+            <h3>🚨 CRITICAL ALERT</h3>
+            <p><strong>Failure rate at 20.21%</strong> — DOUBLE the 10% critical threshold. Business Drops (15.92%) are the primary driver. Immediate investigation required.</p>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Total Transactions</div>
+                <div class="metric-value">202,766</div>
+                <div class="metric-subtitle">Last 24 hours</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Failed Transactions</div>
+                <div class="metric-value status-critical">40,978</div>
+                <div class="metric-subtitle">20.21% failure rate</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Business Drops</div>
+                <div class="metric-value status-critical">15.92%</div>
+                <div class="metric-subtitle">~32,300 transactions</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Technical Drops</div>
+                <div class="metric-value status-warning">4.29%</div>
+                <div class="metric-subtitle">~8,700 transactions</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">95th Percentile TAT</div>
+                <div class="metric-value status-healthy">85ms</div>
+                <div class="metric-subtitle">Well within threshold</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">FRM Health</div>
+                <div class="metric-value status-healthy">1.33%</div>
+                <div class="metric-subtitle">198,334 transactions</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">CBS Health</div>
+                <div class="metric-value status-healthy">3.61%</div>
+                <div class="metric-subtitle">168,203 transactions</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Success Rate</div>
+                <div class="metric-value status-warning">79.79%</div>
+                <div class="metric-subtitle">161,788 successful</div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Failure Breakdown</h3>
+                <canvas id="failureChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Transaction Distribution</h3>
+                <canvas id="transactionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Component Health Comparison</h3>
+                <canvas id="componentChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Success vs Failure</h3>
+                <canvas id="successChart"></canvas>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h3>📋 Recommended Actions</h3>
+            <ul>
+                <li><strong>Immediate:</strong> Review business rule configurations in FRM — BD at 15.92% suggests over-blocking</li>
+                <li><strong>Analysis:</strong> Query transaction logs for top failure reason codes (insufficient funds, validation errors, compliance blocks)</li>
+                <li><strong>Investigation:</strong> Check if recent policy changes increased validation strictness</li>
+                <li><strong>Backend:</strong> Review CBS timeout configurations and API gateway errors for TD (4.29%)</li>
+                <li><strong>Monitoring:</strong> Set up alerts for failure rate > 10% and BD > 5%</li>
+                <li><strong>Trending:</strong> Analyze hourly failure patterns to identify peak problem windows</li>
+            </ul>
+        </div>
+
+        <div class="timestamp">
+            Dashboard generated: <span id="timestamp"></span> | Data: Last 24 hours | Environment: SANDBOX
+        </div>
+    </div>
+
+    <script>
+        // Set timestamp
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+
+        // Failure Breakdown Chart
+        const failureCtx = document.getElementById('failureChart').getContext('2d');
+        new Chart(failureCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Business Drops', 'Technical Drops', 'Success'],
+                datasets: [{
+                    data: [15.92, 4.29, 79.79],
+                    backgroundColor: ['#e74c3c', '#f39c12', '#27ae60'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Transaction Distribution Chart
+        const transactionCtx = document.getElementById('transactionChart').getContext('2d');
+        new Chart(transactionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['IBMB Total', 'FRM', 'CBS'],
+                datasets: [{
+                    label: 'Total Transactions',
+                    data: [202766, 198334, 168203],
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return (value / 1000).toFixed(0) + 'K';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Component Health Comparison
+        const componentCtx = document.getElementById('componentChart').getContext('2d');
+        new Chart(componentCtx, {
+            type: 'bar',
+            data: {
+                labels: ['IBMB Overall', 'FRM', 'CBS'],
+                datasets: [
+                    {
+                        label: 'Business Drops %',
+                        data: [15.92, 0, 0],
+                        backgroundColor: '#e74c3c'
+                    },
+                    {
+                        label: 'Technical Drops %',
+                        data: [4.29, 1.33, 3.61],
+                        backgroundColor: '#f39c12'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Success vs Failure
+        const successCtx = document.getElementById('successChart').getContext('2d');
+        new Chart(successCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Successful (161,788)', 'Failed (40,978)'],
+                datasets: [{
+                    data: [161788, 40978],
+                    backgroundColor: ['#27ae60', '#e74c3c'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = 202766;
+                                const percentage = ((context.parsed / total) * 100).toFixed(2);
+                                return context.label + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "vunet-ai-agent",
+  "version": "1.0.0",
+  "description": "VuNet AI Agent — conversational interface for VuNet vuSmartMaps",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "axios": "^1.7.0",
+    "dotenv": "^16.4.0",
+    "express": "^4.18.0",
+    "openai": "^6.33.0"
+  }
+}
