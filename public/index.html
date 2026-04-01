@@ -4,29 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VuNet AI Agent</title>
+  <!-- Markdown + Syntax Highlighting + XSS Protection -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f1117;
-      color: #e0e0e0;
-      height: 100%;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background: #0f1117; color: #e0e0e0;
+      height: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
     }
 
     /* ── Header ── */
     header {
-      background: #1a1d27;
-      border-bottom: 1px solid #2a2d3a;
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: #1a1d27; border-bottom: 1px solid #2a2d3a;
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
     }
     .logo { display: flex; align-items: center; gap: 10px; }
     .logo-icon {
@@ -36,7 +31,7 @@
       font-size: 18px; font-weight: bold; color: #fff;
     }
     .logo-text { font-size: 18px; font-weight: 600; color: #fff; }
-    .logo-sub { font-size: 12px; color: #6b7280; }
+    .logo-sub { font-size: 11px; color: #6b7280; }
     .header-right { display: flex; align-items: center; gap: 12px; }
     .status-dot {
       width: 8px; height: 8px; border-radius: 50%;
@@ -44,27 +39,49 @@
     }
     .status-dot.connected { background: #22c55e; }
     .status-label { font-size: 12px; color: #6b7280; }
-    .settings-btn {
+    .header-btn {
       background: #2a2d3a; border: 1px solid #3a3d4a;
       color: #9ca3af; padding: 6px 12px; border-radius: 6px;
       cursor: pointer; font-size: 13px; transition: all 0.2s;
     }
-    .settings-btn:hover { background: #3a3d4a; color: #fff; }
+    .header-btn:hover { background: #3a3d4a; color: #fff; }
 
     /* ── Main layout ── */
     .main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
 
     /* ── Sidebar ── */
     .sidebar {
-      width: 240px; background: #1a1d27;
+      width: 260px; background: #1a1d27;
       border-right: 1px solid #2a2d3a;
-      padding: 16px; display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px;
       overflow-y: auto; flex-shrink: 0;
     }
-    .sidebar-title { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .new-chat-btn {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none;
+      color: #fff; padding: 10px 14px; border-radius: 8px;
+      cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all 0.2s; margin-bottom: 8px; text-align: left;
+    }
+    .new-chat-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .sidebar-title {
+      font-size: 10px; color: #6b7280; text-transform: uppercase;
+      letter-spacing: 1px; margin: 10px 0 4px 4px;
+    }
+    .history-item {
+      background: transparent; border: 1px solid transparent;
+      color: #9ca3af; padding: 8px 10px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; text-align: left;
+      transition: all 0.15s; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; width: 100%;
+    }
+    .history-item:hover { background: #2a2d3a; color: #fff; }
+    .history-item.active { background: #2a2d3a; border-color: #6366f1; color: #fff; }
+    .history-item .history-date {
+      font-size: 10px; color: #4b5563; display: block; margin-top: 2px;
+    }
     .quick-btn {
       background: #2a2d3a; border: 1px solid #3a3d4a;
-      color: #d1d5db; padding: 8px 12px; border-radius: 8px;
+      color: #d1d5db; padding: 8px 10px; border-radius: 8px;
       cursor: pointer; font-size: 12px; text-align: left;
       transition: all 0.2s; line-height: 1.4;
     }
@@ -72,89 +89,193 @@
     .quick-btn .q-icon { margin-right: 6px; }
 
     /* ── Chat area ── */
-    .chat-area {
-      flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0;
-    }
+    .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
     .messages {
-      flex: 1; overflow-y: auto; padding: 24px;
-      display: flex; flex-direction: column; gap: 16px;
-      min-height: 0;
+      flex: 1; overflow-y: auto; padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 4px; min-height: 0;
     }
-    .messages::-webkit-scrollbar { width: 8px; }
-    .messages::-webkit-scrollbar-track { background: #1a1d27; }
-    .messages::-webkit-scrollbar-thumb { background: #3a3d4a; border-radius: 4px; }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: #3a3d4a; border-radius: 3px; }
     .messages::-webkit-scrollbar-thumb:hover { background: #6366f1; }
 
-    /* ── Message bubbles ── */
-    .msg { display: flex; gap: 12px; max-width: 820px; }
-    .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+    /* ── Message group ── */
+    .msg-group { display: flex; gap: 12px; max-width: 860px; margin-bottom: 12px; }
+    .msg-group.user { flex-direction: row-reverse; align-self: flex-end; }
     .msg-avatar {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 32px; height: 32px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 15px; flex-shrink: 0;
+      font-size: 14px; flex-shrink: 0; margin-top: 2px;
     }
-    .msg.assistant .msg-avatar { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
-    .msg.user .msg-avatar { background: #2a2d3a; }
+    .msg-group.assistant .msg-avatar { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .msg-group.user .msg-avatar { background: #2a2d3a; }
+    .msg-content { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 780px; }
+
+    /* ── Tool steps ── */
+    .tool-steps { display: flex; flex-direction: column; gap: 4px; }
+    .tool-step {
+      background: #161825; border: 1px solid #2a2d3a; border-radius: 8px;
+      font-size: 12px; overflow: hidden; transition: border-color 0.2s;
+    }
+    .tool-step.running { border-color: #6366f1; }
+    .tool-step.success { border-color: #22c55e33; }
+    .tool-step.error { border-color: #ef444433; }
+    .tool-step-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; cursor: pointer; user-select: none;
+    }
+    .tool-step-header:hover { background: #1e2130; }
+    .tool-icon { font-size: 13px; flex-shrink: 0; }
+    .tool-step.running .tool-icon { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tool-name { color: #a5b4fc; font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; }
+    .tool-input-preview { color: #6b7280; margin-left: auto; font-size: 11px; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tool-status { margin-left: auto; font-size: 11px; flex-shrink: 0; }
+    .tool-chevron { color: #6b7280; font-size: 10px; transition: transform 0.2s; flex-shrink: 0; }
+    .tool-chevron.open { transform: rotate(90deg); }
+    .tool-step-details {
+      display: none; border-top: 1px solid #2a2d3a;
+      padding: 8px 12px; max-height: 200px; overflow: auto;
+    }
+    .tool-step-details.open { display: block; }
+    .tool-step-details pre {
+      font-size: 11px; color: #9ca3af; white-space: pre-wrap;
+      word-break: break-all; margin: 0; background: transparent;
+      border: none; padding: 0;
+    }
+    .tool-step-details .detail-label {
+      font-size: 10px; color: #6b7280; text-transform: uppercase;
+      letter-spacing: 0.5px; margin-bottom: 4px; margin-top: 6px;
+    }
+    .tool-step-details .detail-label:first-child { margin-top: 0; }
+    .tool-elapsed { font-size: 10px; color: #4b5563; margin-left: 4px; }
+
+    /* ── Message bubble (markdown) ── */
     .msg-bubble {
       padding: 12px 16px; border-radius: 12px;
-      font-size: 14px; line-height: 1.6; max-width: 700px;
+      font-size: 14px; line-height: 1.65; overflow-wrap: break-word;
     }
-    .msg.assistant .msg-bubble {
-      background: #1e2130; border: 1px solid #2a2d3a;
-      border-top-left-radius: 4px;
+    .msg-group.assistant .msg-bubble {
+      background: #1e2130; border: 1px solid #2a2d3a; border-top-left-radius: 4px;
     }
-    .msg.user .msg-bubble {
-      background: #6366f1; color: #fff;
-      border-top-right-radius: 4px;
+    .msg-group.user .msg-bubble {
+      background: #6366f1; color: #fff; border-top-right-radius: 4px;
     }
-    .msg-bubble pre {
-      background: #0f1117; border: 1px solid #2a2d3a;
-      border-radius: 6px; padding: 10px; margin-top: 8px;
-      overflow-x: auto; font-size: 12px; white-space: pre-wrap;
-    }
-    .msg-bubble strong { color: #a5b4fc; }
-    .msg-bubble .metric-ok { color: #22c55e; }
-    .msg-bubble .metric-warn { color: #f59e0b; }
-    .msg-bubble .metric-crit { color: #ef4444; }
 
-    /* ── Thinking indicator ── */
-    .thinking { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
-    .thinking span {
-      width: 7px; height: 7px; border-radius: 50%; background: #6366f1;
-      animation: bounce 1s infinite;
+    /* ── Markdown content styles ── */
+    .msg-bubble h1, .msg-bubble h2, .msg-bubble h3 {
+      color: #fff; margin: 16px 0 8px; font-weight: 600;
     }
-    .thinking span:nth-child(2) { animation-delay: 0.15s; }
-    .thinking span:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes bounce {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-      40% { transform: translateY(-6px); opacity: 1; }
+    .msg-bubble h1 { font-size: 18px; }
+    .msg-bubble h2 { font-size: 16px; border-bottom: 1px solid #2a2d3a; padding-bottom: 4px; }
+    .msg-bubble h3 { font-size: 14px; }
+    .msg-bubble p { margin: 6px 0; }
+    .msg-bubble strong { color: #a5b4fc; }
+    .msg-bubble em { color: #d1d5db; }
+    .msg-bubble ul, .msg-bubble ol { padding-left: 20px; margin: 6px 0; }
+    .msg-bubble li { margin: 3px 0; }
+    .msg-bubble a { color: #818cf8; text-decoration: none; }
+    .msg-bubble a:hover { text-decoration: underline; }
+    .msg-bubble blockquote {
+      border-left: 3px solid #6366f1; padding: 4px 12px;
+      margin: 8px 0; color: #9ca3af; background: #161825;
+      border-radius: 0 6px 6px 0;
     }
+    .msg-bubble code:not(pre code) {
+      background: #161825; padding: 2px 6px; border-radius: 4px;
+      font-family: "SF Mono", "Fira Code", monospace; font-size: 12px;
+      color: #c4b5fd;
+    }
+    .msg-bubble table {
+      border-collapse: collapse; width: 100%; margin: 10px 0;
+      font-size: 13px;
+    }
+    .msg-bubble th, .msg-bubble td {
+      border: 1px solid #2a2d3a; padding: 6px 10px; text-align: left;
+    }
+    .msg-bubble th { background: #161825; color: #a5b4fc; font-weight: 600; }
+    .msg-bubble td { color: #d1d5db; }
+    .msg-bubble hr { border: none; border-top: 1px solid #2a2d3a; margin: 12px 0; }
+
+    /* ── Code blocks with copy button ── */
+    .code-block-wrapper {
+      position: relative; margin: 8px 0; border-radius: 8px;
+      overflow: hidden; border: 1px solid #2a2d3a;
+    }
+    .code-block-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 12px; background: #161825; font-size: 11px; color: #6b7280;
+    }
+    .copy-btn {
+      background: #2a2d3a; border: 1px solid #3a3d4a; color: #9ca3af;
+      padding: 2px 10px; border-radius: 4px; cursor: pointer;
+      font-size: 11px; transition: all 0.2s;
+    }
+    .copy-btn:hover { background: #3a3d4a; color: #fff; }
+    .copy-btn.copied { background: #22c55e22; border-color: #22c55e; color: #22c55e; }
+    .msg-bubble pre {
+      background: #0d0f16; margin: 0; padding: 12px;
+      overflow-x: auto; font-size: 12px;
+      font-family: "SF Mono", "Fira Code", monospace;
+    }
+    .msg-bubble pre code { background: transparent; padding: 0; color: #e0e0e0; }
+
+    /* ── Activity Log (replaces simple thinking indicator) ── */
+    .activity-log {
+      background: #13151f; border: 1px solid #1e2130; border-radius: 8px;
+      padding: 8px 12px; font-size: 11px; font-family: "SF Mono", "Fira Code", monospace;
+      color: #4b5563; max-height: 140px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 3px;
+      transition: opacity 0.3s;
+    }
+    .activity-log:empty { display: none; }
+    .activity-log::-webkit-scrollbar { width: 4px; }
+    .activity-log::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 2px; }
+    .activity-entry {
+      display: flex; align-items: center; gap: 6px;
+      line-height: 1.5; color: #4b5563;
+    }
+    .activity-entry.active { color: #6b7280; }
+    .activity-entry.done { color: #3a3d4a; }
+    .activity-entry .act-icon { flex-shrink: 0; font-size: 10px; }
+    .activity-entry.active .act-icon { animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    .activity-entry .act-text { flex: 1; }
+    .activity-entry .act-time { font-size: 9px; color: #3a3d4a; flex-shrink: 0; }
 
     /* ── Welcome screen ── */
     .welcome {
       flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 16px;
+      align-items: center; justify-content: center; gap: 20px;
       padding: 40px; text-align: center;
     }
     .welcome-icon {
-      width: 64px; height: 64px; border-radius: 16px;
+      width: 72px; height: 72px; border-radius: 18px;
       background: linear-gradient(135deg, #6366f1, #8b5cf6);
       display: flex; align-items: center; justify-content: center;
-      font-size: 32px;
+      font-size: 36px;
     }
-    .welcome h2 { font-size: 22px; color: #fff; }
-    .welcome p { font-size: 14px; color: #6b7280; max-width: 400px; line-height: 1.6; }
+    .welcome h2 { font-size: 24px; color: #fff; font-weight: 600; }
+    .welcome p { font-size: 14px; color: #6b7280; max-width: 460px; line-height: 1.6; }
+    .welcome-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      max-width: 500px; margin-top: 8px;
+    }
+    .welcome-card {
+      background: #1e2130; border: 1px solid #2a2d3a; border-radius: 10px;
+      padding: 14px; text-align: left; cursor: pointer; transition: all 0.2s;
+    }
+    .welcome-card:hover { border-color: #6366f1; background: #232640; }
+    .welcome-card .wc-icon { font-size: 20px; margin-bottom: 6px; }
+    .welcome-card .wc-title { font-size: 13px; color: #e0e0e0; font-weight: 500; }
+    .welcome-card .wc-desc { font-size: 11px; color: #6b7280; margin-top: 4px; line-height: 1.4; }
 
     /* ── Input area ── */
-    .input-area {
-      padding: 16px 24px; border-top: 1px solid #2a2d3a;
-      background: #1a1d27;
-    }
+    .input-area { padding: 12px 24px 16px; border-top: 1px solid #2a2d3a; background: #1a1d27; }
     .input-row {
       display: flex; gap: 10px; align-items: flex-end;
       background: #0f1117; border: 1px solid #2a2d3a;
-      border-radius: 12px; padding: 10px 14px;
-      transition: border-color 0.2s;
+      border-radius: 12px; padding: 10px 14px; transition: border-color 0.2s;
     }
     .input-row:focus-within { border-color: #6366f1; }
     textarea {
@@ -172,7 +293,20 @@
     .send-btn:hover { background: #4f46e5; }
     .send-btn:disabled { background: #2a2d3a; cursor: not-allowed; }
     .send-btn svg { width: 16px; height: 16px; fill: white; }
-    .input-hint { font-size: 11px; color: #4b5563; margin-top: 8px; text-align: center; }
+    .stop-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: #ef4444; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .stop-btn:hover { background: #dc2626; }
+    .stop-btn svg { width: 14px; height: 14px; fill: white; }
+    .input-hint { font-size: 11px; color: #4b5563; margin-top: 6px; text-align: center; }
+    .model-badge {
+      display: inline-block; background: #2a2d3a; color: #6b7280;
+      padding: 1px 8px; border-radius: 4px; font-size: 10px;
+      margin-left: 8px;
+    }
 
     /* ── Settings Modal ── */
     .modal-overlay {
@@ -219,8 +353,10 @@
   </div>
   <div class="header-right">
     <div class="status-dot" id="statusDot"></div>
-    <span class="status-label" id="statusLabel">Checking...</span>
-    <button class="settings-btn" onclick="openSettings()">⚙ Settings</button>
+    <span class="status-label" id="statusLabel">Connecting...</span>
+    <span class="model-badge" id="modelBadge"></span>
+    <button class="header-btn" onclick="exportChat()">📋 Export</button>
+    <button class="header-btn" onclick="openSettings()">⚙ Settings</button>
   </div>
 </header>
 
@@ -229,12 +365,17 @@
 
   <!-- Sidebar -->
   <div class="sidebar">
-    <div class="sidebar-title">Quick Actions</div>
+    <button class="new-chat-btn" onclick="newChat()">＋ New Chat</button>
+
+    <div class="sidebar-title">Recent Conversations</div>
+    <div id="historyList"></div>
+
+    <div class="sidebar-title" style="margin-top:16px;">Quick Actions</div>
     <button class="quick-btn" onclick="ask('What is the overall system health right now?')">
       <span class="q-icon">🏥</span>System Health
     </button>
-    <button class="quick-btn" onclick="ask('Show me the IBMB Journey Metrics for the last 24 hours')">
-      <span class="q-icon">🛤️</span>IBMB Journey
+    <button class="quick-btn" onclick="ask('Show the IBMB Journey health for the last 24 hours — include TD, BD, failure rate, TAT, CPU, and memory')">
+      <span class="q-icon">🛤️</span>IBMB Full RCA
     </button>
     <button class="quick-btn" onclick="ask('What are the current failure rates across all journeys?')">
       <span class="q-icon">❌</span>Failure Rates
@@ -246,23 +387,43 @@
       <span class="q-icon">🚨</span>Active Incidents
     </button>
     <button class="quick-btn" onclick="ask('List all available data models and metrics')">
-      <span class="q-icon">📊</span>Browse Metrics
+      <span class="q-icon">📊</span>Browse Signals
     </button>
-    <button class="quick-btn" onclick="ask('Are you connected to VuNet?')">
-      <span class="q-icon">🔌</span>Check Connection
+    <button class="quick-btn" onclick="ask('Check VuNet connection status')">
+      <span class="q-icon">🔌</span>Connection Test
     </button>
   </div>
 
   <!-- Chat -->
   <div class="chat-area">
     <div id="messageArea" style="flex:1; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
-      <!-- Welcome screen shown initially -->
       <div class="welcome" id="welcomeScreen">
         <div class="welcome-icon">🤖</div>
         <h2>VuNet AI Agent</h2>
-        <p>Ask me anything about your system health, journey metrics, incidents, or RCA. I'll query VuNet in real time and give you clear answers.</p>
+        <p>Intelligent observability assistant for vuSmartMaps. I fetch live data, analyze metrics, and provide RCA in real time.</p>
+        <div class="welcome-grid">
+          <div class="welcome-card" onclick="ask('What is the overall system health right now?')">
+            <div class="wc-icon">🏥</div>
+            <div class="wc-title">System Health</div>
+            <div class="wc-desc">Check all journeys, failures, and infra at once</div>
+          </div>
+          <div class="welcome-card" onclick="ask('Show the IBMB Journey health for the last 24 hours — run full RCA')">
+            <div class="wc-icon">🔍</div>
+            <div class="wc-title">Full RCA</div>
+            <div class="wc-desc">Deep root cause analysis with all signals</div>
+          </div>
+          <div class="welcome-card" onclick="ask('Compare failure rates from last 24 hours vs last 7 days')">
+            <div class="wc-icon">📈</div>
+            <div class="wc-title">Trend Analysis</div>
+            <div class="wc-desc">Compare metrics across time periods</div>
+          </div>
+          <div class="welcome-card" onclick="ask('List all available data models')">
+            <div class="wc-icon">📊</div>
+            <div class="wc-title">Browse Signals</div>
+            <div class="wc-desc">Explore available metrics and data models</div>
+          </div>
+        </div>
       </div>
-      <!-- Messages appear here -->
       <div class="messages" id="messages" style="display:none;"></div>
     </div>
 
@@ -270,7 +431,7 @@
       <div class="input-row">
         <textarea
           id="userInput"
-          placeholder="Ask about IBMB journey health, failure rates, CPU usage..."
+          placeholder="Ask about system health, journey metrics, RCA..."
           rows="1"
           onkeydown="handleKey(event)"
           oninput="autoResize(this)"
@@ -279,7 +440,7 @@
           <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
         </button>
       </div>
-      <div class="input-hint">Press Enter to send · Shift+Enter for new line</div>
+      <div class="input-hint">Enter to send · Shift+Enter for new line · Streaming responses with live tool calls</div>
     </div>
   </div>
 </div>
@@ -290,11 +451,11 @@
     <h3>⚙ VuNet Connection Settings</h3>
     <div class="form-group">
       <label>Tenant URL</label>
-      <input type="text" id="cfg_url" placeholder="https://nguat.vunetsystems.com" />
+      <input type="text" id="cfg_url" placeholder="https://ng2.vunetsystems.com" />
     </div>
     <div class="form-group">
       <label>Username</label>
-      <input type="text" id="cfg_user" placeholder="vunetadmin" />
+      <input type="text" id="cfg_user" placeholder="mithung" />
     </div>
     <div class="form-group">
       <label>Password</label>
@@ -304,186 +465,653 @@
       <label>Business Unit ID</label>
       <input type="text" id="cfg_bu" placeholder="1" />
     </div>
+    <div id="settingsFeedback" style="display:none;padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:8px;"></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
-      <button class="btn-save" onclick="saveSettings()">Save & Reconnect</button>
+      <button class="btn-save" id="btnSaveSettings" onclick="saveSettings()">Save & Reconnect</button>
     </div>
   </div>
 </div>
 
 <script>
-  // ── State ──────────────────────────────────────────────────────────────
-  let chatHistory = [];
-  let isLoading = false;
+// ═══════════════════════════════════════════════════════════════════════════
+// VuNet AI Agent — Rich Streaming Frontend
+// ═══════════════════════════════════════════════════════════════════════════
 
-  // ── Init ───────────────────────────────────────────────────────────────
-  window.onload = async () => {
-    await checkStatus();
-    await loadConfig();
-  };
+// ── State ────────────────────────────────────────────────────────────────
+let chatHistory = [];
+let isLoading = false;
+let currentConversationId = null;
+let abortController = null;
+let agentConfig = {};
 
-  async function checkStatus() {
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: "ping" }] }),
-      });
-      if (res.ok) {
-        document.getElementById("statusDot").classList.add("connected");
-        document.getElementById("statusLabel").textContent = "Ready";
+// ── Markdown Setup ───────────────────────────────────────────────────────
+if (typeof marked !== "undefined") {
+  marked.setOptions({
+    breaks: true,
+    gfm: true,
+    highlight: function(code, lang) {
+      if (typeof hljs !== "undefined" && lang && hljs.getLanguage(lang)) {
+        try { return hljs.highlight(code, { language: lang }).value; } catch {}
       }
-    } catch {
-      document.getElementById("statusLabel").textContent = "Offline";
+      if (typeof hljs !== "undefined") {
+        try { return hljs.highlightAuto(code).value; } catch {}
+      }
+      return code;
+    }
+  });
+}
+
+function renderMarkdown(text) {
+  if (!text) return "";
+  try {
+    let html = typeof marked !== "undefined" ? marked.parse(text) : basicFormat(text);
+    html = typeof DOMPurify !== "undefined" ? DOMPurify.sanitize(html) : html;
+    return html;
+  } catch {
+    return basicFormat(text);
+  }
+}
+
+function basicFormat(text) {
+  return text
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────
+window.onload = async () => {
+  await loadConfig();
+  loadHistory();
+  // Start a fresh conversation
+  currentConversationId = generateId();
+  document.getElementById("statusDot").classList.add("connected");
+  document.getElementById("statusLabel").textContent = "Ready";
+};
+
+async function loadConfig() {
+  try {
+    const res = await fetch("/api/config");
+    agentConfig = await res.json();
+    document.getElementById("cfg_url").value = agentConfig.tenant_url || "";
+    document.getElementById("cfg_user").value = agentConfig.username || "";
+    document.getElementById("cfg_bu").value = agentConfig.bu_id || "1";
+    const badge = document.getElementById("modelBadge");
+    badge.textContent = `${agentConfig.provider || "?"} / ${agentConfig.model || "?"}`;
+  } catch {}
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// ── Conversation History (localStorage) ──────────────────────────────────
+function getConversations() {
+  try { return JSON.parse(localStorage.getItem("vunet_conversations") || "[]"); }
+  catch { return []; }
+}
+
+function saveConversation() {
+  if (!chatHistory.length) return;
+  const conversations = getConversations().filter(c => c.id !== currentConversationId);
+  const title = chatHistory[0]?.content?.slice(0, 60) || "New chat";
+  conversations.unshift({
+    id: currentConversationId,
+    title,
+    messages: chatHistory,
+    timestamp: Date.now(),
+  });
+  // Keep only last 20 conversations
+  if (conversations.length > 20) conversations.length = 20;
+  localStorage.setItem("vunet_conversations", JSON.stringify(conversations));
+  loadHistory();
+}
+
+function loadHistory() {
+  const list = document.getElementById("historyList");
+  const conversations = getConversations();
+  list.innerHTML = "";
+  conversations.slice(0, 10).forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "history-item" + (c.id === currentConversationId ? " active" : "");
+    const date = new Date(c.timestamp);
+    const dateStr = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    btn.innerHTML = `${escapeHtml(c.title)}<span class="history-date">${dateStr}</span>`;
+    btn.onclick = () => loadConversation(c.id);
+    list.appendChild(btn);
+  });
+}
+
+function loadConversation(id) {
+  const conversations = getConversations();
+  const conv = conversations.find(c => c.id === id);
+  if (!conv) return;
+  currentConversationId = id;
+  chatHistory = [...conv.messages];
+  showMessages();
+  const container = document.getElementById("messages");
+  container.innerHTML = "";
+  // Replay messages
+  for (const msg of chatHistory) {
+    if (msg.role === "user") {
+      appendUserMessage(msg.content);
+    } else {
+      appendAssistantMessage(msg.content);
+    }
+  }
+  loadHistory();
+}
+
+function newChat() {
+  saveConversation();
+  chatHistory = [];
+  currentConversationId = generateId();
+  const container = document.getElementById("messages");
+  container.innerHTML = "";
+  container.style.display = "none";
+  document.getElementById("welcomeScreen").style.display = "";
+  loadHistory();
+  document.getElementById("userInput").focus();
+}
+
+function escapeHtml(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ── Tool Name Friendlifier ───────────────────────────────────────────────
+function friendlyToolName(name, input) {
+  switch (name) {
+    case "vunet_get_status": return "Checking VuNet connection";
+    case "vunet_query_metric":
+      return `Querying ${input?.metric_name || "metric"}`;
+    case "vunet_fetch_datamodels":
+      return input?.search ? `Searching signals: "${input.search}"` : "Browsing data models";
+    default: return name;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STREAMING SEND
+// ═══════════════════════════════════════════════════════════════════════════
+
+async function sendMessage() {
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  showMessages();
+  appendUserMessage(text);
+  chatHistory.push({ role: "user", content: text });
+  input.value = "";
+  input.style.height = "auto";
+
+  setLoading(true);
+
+  // Create the assistant response container
+  const { group, toolSteps, bubble, activityLog } = createAssistantContainer();
+
+  abortController = new AbortController();
+  let fullText = "";
+  let toolStartTimes = {};
+  let collectedToolCalls = [];  // Track tool calls for context preservation
+
+  try {
+    const response = await fetch("/api/chat/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: chatHistory }),
+      signal: abortController.signal,
+    });
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let streamDone = false;
+
+    while (!streamDone) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop(); // keep incomplete line
+
+      let eventType = null;
+      for (const line of lines) {
+        if (line.startsWith("event: ")) {
+          eventType = line.slice(7).trim();
+        } else if (line.startsWith("data: ") && eventType) {
+          try {
+            const data = JSON.parse(line.slice(6));
+            handleStreamEvent(eventType, data, { toolSteps, bubble, activityLog, toolStartTimes });
+            if (eventType === "text") fullText += data.content;
+            if (eventType === "tool_context") collectedToolCalls = data.toolCalls || [];
+            if (eventType === "done" || eventType === "error") streamDone = true;
+          } catch {}
+          eventType = null;
+        }
+      }
+    }
+  } catch (e) {
+    if (e.name !== "AbortError") {
+      fullText += `\n\n⚠️ Stream error: ${e.message}`;
     }
   }
 
-  async function loadConfig() {
-    try {
-      const res = await fetch("/api/config");
-      const cfg = await res.json();
-      document.getElementById("cfg_url").value = cfg.tenant_url || "";
-      document.getElementById("cfg_user").value = cfg.username || "";
-      document.getElementById("cfg_bu").value = cfg.bu_id || "1";
-    } catch {}
+  // Fade out and remove activity log
+  activityLog.style.opacity = "0";
+  setTimeout(() => activityLog.remove(), 300);
+
+  // Final render with full markdown
+  if (fullText) {
+    bubble.innerHTML = renderMarkdown(fullText);
+    addCopyButtons(bubble);
+    const histEntry = { role: "assistant", content: fullText };
+    if (collectedToolCalls.length) histEntry._toolCalls = collectedToolCalls;
+    chatHistory.push(histEntry);
+    saveConversation();
+  } else if (!bubble.innerHTML.trim()) {
+    bubble.innerHTML = "<em style='color:#6b7280'>No response received.</em>";
   }
 
-  // ── Send message ───────────────────────────────────────────────────────
-  async function sendMessage() {
-    const input = document.getElementById("userInput");
-    const text = input.value.trim();
-    if (!text || isLoading) return;
+  scrollToBottom();
+  setLoading(false);
+  abortController = null;
+}
 
-    showMessages();
-    appendMessage("user", text);
-    chatHistory.push({ role: "user", content: text });
-    input.value = "";
-    input.style.height = "auto";
-
-    setLoading(true);
-    const thinkingId = appendThinking();
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: chatHistory }),
-      });
-      const data = await res.json();
-      removeThinking(thinkingId);
-
-      if (data.error) {
-        appendMessage("assistant", `⚠️ Error: ${data.error}`);
-      } else {
-        appendMessage("assistant", data.reply);
-        chatHistory.push({ role: "assistant", content: data.reply });
-      }
-    } catch (e) {
-      removeThinking(thinkingId);
-      appendMessage("assistant", `⚠️ Connection error: ${e.message}`);
-    } finally {
-      setLoading(false);
+function handleStreamEvent(type, data, ctx) {
+  switch (type) {
+    case "text": {
+      // Mark all activity entries as done once text starts flowing
+      markAllActivityDone(ctx.activityLog);
+      // Incrementally render markdown
+      const soFar = (ctx.bubble._rawText || "") + data.content;
+      ctx.bubble._rawText = soFar;
+      ctx.bubble.innerHTML = renderMarkdown(soFar);
+      addCopyButtons(ctx.bubble);
+      scrollToBottom();
+      break;
+    }
+    case "tool_start": {
+      // Mark previous "Thinking" or "Analyzing" as done
+      markAllActivityDone(ctx.activityLog);
+      addActivityEntry(ctx.activityLog, `Calling ${friendlyToolName(data.name, data.input)}`, true);
+      const step = createToolStep(data.name, data.input);
+      ctx.toolSteps.appendChild(step);
+      ctx.toolStartTimes[data.name] = Date.now();
+      scrollToBottom();
+      break;
+    }
+    case "tool_end": {
+      const elapsed = ctx.toolStartTimes[data.name]
+        ? ((Date.now() - ctx.toolStartTimes[data.name]) / 1000).toFixed(1) + "s"
+        : "";
+      // Mark the running entry as done
+      markAllActivityDone(ctx.activityLog);
+      const statusIcon = data.success ? "✓" : "✗";
+      addActivityEntry(
+        ctx.activityLog,
+        `${statusIcon} ${friendlyToolName(data.name, data.input)} completed`,
+        false,
+        elapsed
+      );
+      // Show "Analyzing results..." while LLM processes the tool output
+      addActivityEntry(ctx.activityLog, "Analyzing results...", true);
+      updateToolStep(ctx.toolSteps, data.name, data.result, data.success, ctx.toolStartTimes[data.name]);
+      scrollToBottom();
+      break;
+    }
+    case "error": {
+      markAllActivityDone(ctx.activityLog);
+      addActivityEntry(ctx.activityLog, `⚠ Error: ${data.message}`, false);
+      ctx.bubble.innerHTML = renderMarkdown(`⚠️ **Error:** ${data.message}`);
+      break;
+    }
+    case "waiting": {
+      markAllActivityDone(ctx.activityLog);
+      addActivityEntry(ctx.activityLog, `⏳ ${data.message}`, true);
+      scrollToBottom();
+      break;
+    }
+    case "done": {
+      markAllActivityDone(ctx.activityLog);
+      break;
     }
   }
+}
 
-  function ask(question) {
-    document.getElementById("userInput").value = question;
+function addActivityEntry(log, text, isActive, elapsed) {
+  const entry = document.createElement("div");
+  entry.className = "activity-entry" + (isActive ? " active" : " done");
+  entry.innerHTML = `
+    <span class="act-icon">${isActive ? "●" : ""}</span>
+    <span class="act-text">${escapeHtml(text)}</span>
+    ${elapsed ? `<span class="act-time">${elapsed}</span>` : ""}
+  `;
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+}
+
+function markAllActivityDone(log) {
+  log.querySelectorAll(".activity-entry.active").forEach(el => {
+    el.classList.remove("active");
+    el.classList.add("done");
+    const icon = el.querySelector(".act-icon");
+    if (icon) icon.textContent = "";
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI BUILDERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+function showMessages() {
+  document.getElementById("welcomeScreen").style.display = "none";
+  document.getElementById("messages").style.display = "flex";
+}
+
+function appendUserMessage(text) {
+  const container = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "msg-group user";
+  div.innerHTML = `
+    <div class="msg-avatar">👤</div>
+    <div class="msg-content">
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+    </div>
+  `;
+  container.appendChild(div);
+  scrollToBottom();
+}
+
+function appendAssistantMessage(text) {
+  const container = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "msg-group assistant";
+  div.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="msg-content">
+      <div class="msg-bubble">${renderMarkdown(text)}</div>
+    </div>
+  `;
+  container.appendChild(div);
+  addCopyButtons(div.querySelector(".msg-bubble"));
+  scrollToBottom();
+}
+
+function createAssistantContainer() {
+  const container = document.getElementById("messages");
+  const group = document.createElement("div");
+  group.className = "msg-group assistant";
+
+  const avatar = document.createElement("div");
+  avatar.className = "msg-avatar";
+  avatar.textContent = "🤖";
+
+  const content = document.createElement("div");
+  content.className = "msg-content";
+
+  const toolSteps = document.createElement("div");
+  toolSteps.className = "tool-steps";
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg-bubble";
+  bubble._rawText = "";
+
+  const activityLog = document.createElement("div");
+  activityLog.className = "activity-log";
+  addActivityEntry(activityLog, "Thinking...", true);
+
+  content.appendChild(toolSteps);
+  content.appendChild(activityLog);
+  content.appendChild(bubble);
+  group.appendChild(avatar);
+  group.appendChild(content);
+  container.appendChild(group);
+
+  scrollToBottom();
+  return { group, toolSteps, bubble, activityLog };
+}
+
+function createToolStep(name, input) {
+  const step = document.createElement("div");
+  step.className = "tool-step running";
+  step.dataset.toolName = name;
+
+  const friendly = friendlyToolName(name, input);
+  const inputPreview = input && Object.keys(input).length
+    ? Object.entries(input).map(([k,v]) => `${k}: ${v}`).join(", ")
+    : "";
+
+  step.innerHTML = `
+    <div class="tool-step-header" onclick="toggleToolDetails(this)">
+      <span class="tool-icon">⟳</span>
+      <span class="tool-name">${escapeHtml(friendly)}</span>
+      ${inputPreview ? `<span class="tool-input-preview">${escapeHtml(inputPreview)}</span>` : ""}
+      <span class="tool-chevron">▸</span>
+    </div>
+    <div class="tool-step-details">
+      <div class="detail-label">Input</div>
+      <pre>${escapeHtml(JSON.stringify(input, null, 2))}</pre>
+    </div>
+  `;
+  return step;
+}
+
+function updateToolStep(container, name, result, success, startTime) {
+  const steps = container.querySelectorAll(".tool-step");
+  // Find the last step matching this tool name that is still running
+  let step = null;
+  for (let i = steps.length - 1; i >= 0; i--) {
+    if (steps[i].dataset.toolName === name && steps[i].classList.contains("running")) {
+      step = steps[i];
+      break;
+    }
+  }
+  if (!step) return;
+
+  step.classList.remove("running");
+  step.classList.add(success ? "success" : "error");
+
+  const icon = step.querySelector(".tool-icon");
+  icon.textContent = success ? "✓" : "✗";
+
+  const elapsed = startTime ? `${((Date.now() - startTime) / 1000).toFixed(1)}s` : "";
+  if (elapsed) {
+    const elSpan = document.createElement("span");
+    elSpan.className = "tool-elapsed";
+    elSpan.textContent = elapsed;
+    step.querySelector(".tool-step-header").appendChild(elSpan);
+  }
+
+  // Add result to details
+  const details = step.querySelector(".tool-step-details");
+  const resultLabel = document.createElement("div");
+  resultLabel.className = "detail-label";
+  resultLabel.textContent = "Result";
+  details.appendChild(resultLabel);
+
+  const resultPre = document.createElement("pre");
+  const resultStr = JSON.stringify(result, null, 2);
+  // Truncate very large results in the UI
+  resultPre.textContent = resultStr.length > 2000 ? resultStr.slice(0, 2000) + "\n... (truncated)" : resultStr;
+  details.appendChild(resultPre);
+}
+
+function toggleToolDetails(header) {
+  const details = header.nextElementSibling;
+  const chevron = header.querySelector(".tool-chevron");
+  details.classList.toggle("open");
+  chevron.classList.toggle("open");
+}
+
+function addCopyButtons(container) {
+  if (!container) return;
+  container.querySelectorAll("pre").forEach(pre => {
+    // Skip if already has a copy button
+    if (pre.parentElement?.classList?.contains("code-block-wrapper")) return;
+
+    const code = pre.querySelector("code");
+    const lang = code?.className?.replace("language-", "").replace("hljs", "").trim() || "";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block-wrapper";
+
+    const header = document.createElement("div");
+    header.className = "code-block-header";
+    header.innerHTML = `<span>${escapeHtml(lang || "code")}</span>`;
+
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.onclick = () => {
+      const text = code?.textContent || pre.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+      });
+    };
+    header.appendChild(btn);
+
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(header);
+    wrapper.appendChild(pre);
+  });
+}
+
+function scrollToBottom() {
+  const container = document.getElementById("messages");
+  requestAnimationFrame(() => {
+    container.scrollTop = container.scrollHeight;
+  });
+}
+
+function setLoading(val) {
+  isLoading = val;
+  const sendBtn = document.getElementById("sendBtn");
+  if (val) {
+    sendBtn.outerHTML = `<button class="stop-btn" id="sendBtn" onclick="stopGeneration()">
+      <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>`;
+  } else {
+    const btn = document.getElementById("sendBtn");
+    btn.outerHTML = `<button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>`;
+  }
+}
+
+function stopGeneration() {
+  if (abortController) abortController.abort();
+  setLoading(false);
+}
+
+function ask(question) {
+  document.getElementById("userInput").value = question;
+  sendMessage();
+}
+
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
     sendMessage();
   }
+}
 
-  // ── UI helpers ─────────────────────────────────────────────────────────
-  function showMessages() {
-    document.getElementById("welcomeScreen").style.display = "none";
-    document.getElementById("messages").style.display = "flex";
+// ── Export ────────────────────────────────────────────────────────────────
+function exportChat() {
+  if (!chatHistory.length) return;
+  let md = `# VuNet AI Agent — Chat Export\n`;
+  md += `**Date:** ${new Date().toLocaleString()}\n`;
+  md += `**Model:** ${agentConfig.provider} / ${agentConfig.model}\n\n---\n\n`;
+  for (const msg of chatHistory) {
+    md += msg.role === "user" ? `### 👤 You\n${msg.content}\n\n` : `### 🤖 Agent\n${msg.content}\n\n---\n\n`;
   }
+  const blob = new Blob([md], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `vunet-chat-${new Date().toISOString().slice(0,10)}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
-  function appendMessage(role, text) {
-    const container = document.getElementById("messages");
-    const div = document.createElement("div");
-    div.className = `msg ${role}`;
-    div.innerHTML = `
-      <div class="msg-avatar">${role === "assistant" ? "🤖" : "👤"}</div>
-      <div class="msg-bubble">${formatText(text)}</div>
-    `;
-    container.appendChild(div);
-    container.scrollTop = container.scrollHeight;
-    return div;
-  }
+// ── Settings ─────────────────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById("settingsModal").classList.add("open");
+  const fb = document.getElementById("settingsFeedback");
+  fb.style.display = "none";
+  fb.textContent = "";
+}
 
-  function appendThinking() {
-    const container = document.getElementById("messages");
-    const id = "think_" + Date.now();
-    const div = document.createElement("div");
-    div.className = "msg assistant";
-    div.id = id;
-    div.innerHTML = `
-      <div class="msg-avatar">🤖</div>
-      <div class="msg-bubble">
-        <div class="thinking"><span></span><span></span><span></span></div>
-      </div>
-    `;
-    container.appendChild(div);
-    container.scrollTop = container.scrollHeight;
-    return id;
-  }
+function closeSettings() {
+  document.getElementById("settingsModal").classList.remove("open");
+}
 
-  function removeThinking(id) {
-    const el = document.getElementById(id);
-    if (el) el.remove();
-  }
+async function saveSettings() {
+  const feedback = document.getElementById("settingsFeedback");
+  const btn = document.getElementById("btnSaveSettings");
+  const body = {
+    tenant_url: document.getElementById("cfg_url").value,
+    username: document.getElementById("cfg_user").value,
+    password: document.getElementById("cfg_pass").value,
+    bu_id: document.getElementById("cfg_bu").value,
+  };
 
-  function setLoading(val) {
-    isLoading = val;
-    document.getElementById("sendBtn").disabled = val;
-  }
+  // Show saving state
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  feedback.style.display = "none";
 
-  function formatText(text) {
-    // Basic markdown-ish formatting
-    return text
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/```([\s\S]*?)```/g, "<pre>$1</pre>")
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\n/g, "<br>");
-  }
-
-  function autoResize(el) {
-    el.style.height = "auto";
-    el.style.height = Math.min(el.scrollHeight, 120) + "px";
-  }
-
-  function handleKey(e) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
-  }
-
-  // ── Settings modal ─────────────────────────────────────────────────────
-  function openSettings() {
-    document.getElementById("settingsModal").classList.add("open");
-  }
-
-  function closeSettings() {
-    document.getElementById("settingsModal").classList.remove("open");
-  }
-
-  async function saveSettings() {
-    const body = {
-      tenant_url: document.getElementById("cfg_url").value,
-      username: document.getElementById("cfg_user").value,
-      password: document.getElementById("cfg_pass").value,
-      bu_id: document.getElementById("cfg_bu").value,
-    };
-    await fetch("/api/config", {
+  try {
+    const res = await fetch("/api/config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    closeSettings();
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const data = await res.json();
+    if (!data.success) throw new Error("Server rejected the config update");
+
+    // Show success briefly then close
+    feedback.style.display = "block";
+    feedback.style.background = "#14532d";
+    feedback.style.color = "#86efac";
+    feedback.textContent = "✓ Settings saved. Reconnecting...";
+
     document.getElementById("statusDot").classList.remove("connected");
     document.getElementById("statusLabel").textContent = "Reconnecting...";
-    setTimeout(checkStatus, 1000);
+
+    setTimeout(async () => {
+      await loadConfig();
+      document.getElementById("statusDot").classList.add("connected");
+      document.getElementById("statusLabel").textContent = "Ready";
+      closeSettings();
+    }, 1200);
+
+  } catch (e) {
+    // Show error inside the modal — don't close it
+    feedback.style.display = "block";
+    feedback.style.background = "#450a0a";
+    feedback.style.color = "#fca5a5";
+    feedback.textContent = `✗ Failed to save: ${e.message}. Is the server running?`;
+    document.getElementById("statusDot").classList.remove("connected");
+    document.getElementById("statusLabel").textContent = "Disconnected";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save & Reconnect";
   }
+}
 </script>
 </body>
 </html>
