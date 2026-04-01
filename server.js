@@ -356,7 +356,17 @@ app.post("/api/chat", async (req, res) => {
     return res.json({ reply });
   } catch (e) {
     console.error("Chat error:", e.message);
-    res.status(500).json({ error: e.message });
+    const status = e.status || e.response?.status || 500;
+    let friendly = e.message;
+    if (status === 429) {
+      friendly = `Rate limit reached for **${llmConfig.provider}** (${llmConfig.model}). `
+        + (llmConfig.provider === "gemini"
+          ? "Gemini free tier allows 15 requests/min. Please wait a moment and try again."
+          : "Please wait a moment and try again.");
+    } else if (status === 401 || status === 403) {
+      friendly = `Authentication failed for **${llmConfig.provider}**. Please check your API key in .env.`;
+    }
+    res.status(status).json({ error: friendly });
   }
 });
 
