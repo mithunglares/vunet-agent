@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="102.4" fill="#0a0a1a"/>
+  <circle cx="256" cy="256" r="153.6" fill="none" stroke="#a78bfa" stroke-width="20.48" opacity="0.6"/>
+  <circle cx="256" cy="256" r="102.4" fill="none" stroke="#00ffd5" stroke-width="20.48" opacity="0.8"/>
+  <circle cx="256" cy="256" r="40.96" fill="#a78bfa"/>
+  <text x="256" y="450.56" text-anchor="middle" font-size="92.16" fill="#e2e8f0" font-family="sans-serif">AURA</text>
+</svg>
